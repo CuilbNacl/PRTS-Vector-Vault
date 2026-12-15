@@ -15,7 +15,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
@@ -123,7 +123,7 @@
 
     <footer class="side-foot">
       <span class="rhombus" aria-hidden="true"></span>
-      <span>LOCAL · v1.0</span>
+      <span id="envBadge">LOCAL · v1.0</span>
       <span class="side-foot-links">
         <kbd>/</kbd> 搜索 <kbd>Esc</kbd> 关闭
       </span>
@@ -430,7 +430,7 @@
         </div>
       </section>
 
-      <section class="drawer-section">
+      <section class="drawer-section" id="fileMetaSection">
         <h3 class="section-title">名称与分类 · 同步工作区文件</h3>
         <div class="file-meta-form" id="fileMetaForm">
           <div class="form-field">
@@ -474,7 +474,7 @@
         </div>
       </section>
 
-      <section class="drawer-section">
+      <section class="drawer-section" id="tagNoteSection">
         <h3 class="section-title">自定义标签 &amp; 备注</h3>
         <div class="tag-editor" id="tagEditor">
           <span class="tag-input-wrap">
@@ -757,6 +757,6 @@
   <!-- ======================= 轻提示 ======================= -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="/app.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

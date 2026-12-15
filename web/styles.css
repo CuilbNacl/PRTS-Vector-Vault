@@ -2351,3 +2351,6 @@ code { font-family: var(--mono); color: var(--cyan); }
 .upload-contrib-note strong {
   color: var(--text);
 }
+
+/* 在线静态模式（GitHub Pages）隐藏多选复选框 */
+body.is-readonly .card-check { display: none !important; }

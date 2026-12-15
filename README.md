@@ -1,6 +1,9 @@
 # PRTS // Vector Vault（明日方舟矢量图库工作台）
 
-一款开箱即用、零前端构建依赖的跨平台本地矢量图库管理与编辑工具（PRTS 工业战术风，支持亮/暗双模主题），内置整理精选的《明日方舟》及《终末地》矢量图标与标志素材。
+一款开箱即用、零前端构建依赖的跨平台矢量图库浏览与编辑工具（PRTS 工业战术风，支持亮/暗双模主题），内置整理精选的 194 项《明日方舟》及《终末地》矢量图标与标志素材。
+
+- **在线直接使用（免安装）**：👉 **[https://cuilbnacl.github.io/PRTS-Vector-Vault/](https://cuilbnacl.github.io/PRTS-Vector-Vault/)**（支持在线检索、分类/作者筛选、全屏缩放、实时改色/渐变并下载 SVG、导出 512/1024/2048px 透明底 PNG、一键复制源码）
+- **本地完整工作台下载（免 Git）**：👉 **[前往 Releases 下载最新打包版](https://github.com/CuilbNacl/PRTS-Vector-Vault/releases)**，解压后双击 `start.bat`（Windows）或运行 `./start.sh`（macOS / Linux）即可解锁批量编辑、画布居中、上传与 AI 转 SVG 等完整功能。
 
 ## 核心特性
 

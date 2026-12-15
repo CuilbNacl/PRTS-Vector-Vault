@@ -90,6 +90,7 @@
   var state = {
     loading: true,
     error: null,
+    readOnly: false,
     items: [],
     index: {},
     overrides: {},
@@ -110,8 +111,8 @@
    * ================================================================ */
   function assetUrl(item, suffix) {
     var rel = String((item.trashed && item.trashPath) ? item.trashPath : (item.relPath || '')).replace(/\\/g, '/');
-    var url = '/' + rel.split('/').map(encodeURIComponent).join('/');
-    if (suffix) url += suffix;
+    var url = './' + rel.split('/').map(encodeURIComponent).join('/');
+    if (suffix && !state.readOnly) url += suffix;
     if (item._cacheBust) {
       url += (url.indexOf('?') >= 0 ? '&' : '?') + '_v=' + item._cacheBust;
     }
@@ -208,21 +209,73 @@
     });
   }
 
+  function loadOnlineOverrides() {
+    try {
+      var raw = window.localStorage.getItem(LS_PREFIX + 'onlineOverrides');
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveOnlineOverrides(obj) {
+    try {
+      window.localStorage.setItem(LS_PREFIX + 'onlineOverrides', JSON.stringify(obj || {}));
+    } catch (e) {}
+  }
+
+  function applyReadOnlyMode() {
+    var ro = !!state.readOnly;
+    document.body.classList.toggle('is-readonly', ro);
+    var envBadge = $('envBadge');
+    if (envBadge) envBadge.textContent = ro ? 'ONLINE · 在线图库' : 'LOCAL · v1.0';
+    var trashNav = qs('.nav-item-trash');
+    if (trashNav) trashNav.hidden = ro;
+    if ($('addCategoryBtn')) $('addCategoryBtn').hidden = ro;
+    var undoGroup = qs('.undo-group');
+    if (undoGroup) undoGroup.hidden = ro;
+    if ($('batchToggle')) $('batchToggle').hidden = ro;
+    if ($('fileMetaSection')) $('fileMetaSection').hidden = ro;
+    if ($('tagNoteSection')) $('tagNoteSection').hidden = ro;
+    var upBtn = $('openUploadBtn');
+    if (upBtn && ro) {
+      upBtn.title = '前往 GitHub Issues 投稿你的矢量作品';
+      var sp = upBtn.querySelector('span');
+      if (sp) sp.textContent = '投稿';
+    }
+  }
+
   async function loadCatalog() {
     state.loading = true;
     state.error = null;
     render();
     try {
-      var res = await fetch('/api/catalog', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText);
-      var data = await res.json();
-      var items = Array.isArray(data.items) ? data.items : [];
-      if (!items.length) {
-        try {
-          var alt = await fetch('/data/catalog.json', { cache: 'no-cache' });
-          if (alt.ok) items = await alt.json();
-        } catch (e) { /* 忽略：保持空列表 */ }
+      var data = null;
+      var items = [];
+      state.readOnly = false;
+      try {
+        var res = await fetch('./api/catalog', { cache: 'no-cache' });
+        if (res.ok) {
+          data = await res.json();
+          items = Array.isArray(data.items) ? data.items : [];
+        } else {
+          state.readOnly = true;
+        }
+      } catch (e) {
+        state.readOnly = true;
       }
+
+      if (state.readOnly || !items.length) {
+        var alt = await fetch('./data/catalog.json', { cache: 'no-cache' });
+        if (!alt.ok) throw new Error('HTTP ' + alt.status + ' ' + alt.statusText);
+        items = await alt.json();
+        if (!data) {
+          state.readOnly = true;
+          data = { items: items, overrides: loadOnlineOverrides(), report: {}, categories: [] };
+        }
+      }
+
       items = Array.isArray(items) ? items.filter(Boolean) : [];
       items.forEach(function (it) { normalizeItem(it); });
       items.sort(function (a, b) { return compareId(a, b); });
@@ -236,6 +289,8 @@
       state.loading = false;
       state.snapshot = null;
       state.shown = PAGE_SIZE;
+
+      applyReadOnlyMode();
 
       var hash = parseHash();
       if (hash.id && state.index[hash.id]) {
@@ -704,7 +759,7 @@
       });
 
       badges.appendChild(star);
-      badges.appendChild(trashBtn);
+      if (!state.readOnly) badges.appendChild(trashBtn);
     }
 
     var tag = document.createElement('span');
@@ -722,10 +777,10 @@
     var name = document.createElement('div');
     name.className = 'card-name';
     name.textContent = item.fileName || item.name;
-    name.title = isTrashed ? item.fileName : (item.fileName + '（双击可重命名）');
+    name.title = (isTrashed || state.readOnly) ? item.fileName : (item.fileName + '（双击可重命名）');
     nameRow.appendChild(name);
 
-    if (!isTrashed) {
+    if (!isTrashed && !state.readOnly) {
       var editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'card-edit-btn';
@@ -745,10 +800,10 @@
 
     var meta = document.createElement('div');
     meta.className = 'card-meta';
-    if (isTrashed) {
+    if (isTrashed || state.readOnly) {
       var cat = document.createElement('span');
       cat.className = 'card-cat';
-      cat.textContent = '原分类: ' + shortCategory(item.category);
+      cat.textContent = isTrashed ? ('原分类: ' + shortCategory(item.category)) : shortCategory(item.category);
       cat.title = item.category;
       meta.appendChild(cat);
     } else {
@@ -809,7 +864,7 @@
 
     card.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.card-check, .star-btn, .trash-btn, .restore-btn, .card-edit-btn, .card-cat-select, .card-name-input')) return;
-      if (batchState.active || batchState.selected.size > 0 || e.ctrlKey || e.metaKey || e.shiftKey) {
+      if (!state.readOnly && (batchState.active || batchState.selected.size > 0 || e.ctrlKey || e.metaKey || e.shiftKey)) {
         toggleCardSelection(item.id, e.shiftKey);
         return;
       }
@@ -1051,8 +1106,13 @@
     var next = !isStarred(id);
     if (btn) btn.classList.add('is-busy');
     try {
-      var res = await postJSON('/api/overrides', { id: id, starred: next });
-      applyOverrideLocally(id, (res && res.override) || { starred: next });
+      if (state.readOnly) {
+        applyOverrideLocally(id, { starred: next });
+        saveOnlineOverrides(state.overrides);
+      } else {
+        var res = await postJSON('/api/overrides', { id: id, starred: next });
+        applyOverrideLocally(id, (res && res.override) || { starred: next });
+      }
       updateStarButtons(id, next);
       syncStarButton(id);
       state.snapshot = null;
@@ -1235,7 +1295,7 @@
     btnStar.textContent = isStarred(item.id) ? '已收藏 ✓' : '收藏';
     btnStar.title = isStarred(item.id) ? '取消收藏' : '添加收藏';
     $('actCopy').hidden = !isSvg;
-    if ($('actCenterCanvas')) $('actCenterCanvas').hidden = !(isSvg && !item.trashed);
+    if ($('actCenterCanvas')) $('actCenterCanvas').hidden = state.readOnly || !(isSvg && !item.trashed);
     qs('.export-wrap').hidden = !isSvg;
 
     var dl = $('actDownload');
@@ -1243,18 +1303,19 @@
     dl.setAttribute('download', item.fileName);
     dl.title = '下载：' + item.fileName;
 
-    $('actRevealSource').disabled = !item.sourcePath;
-    $('actRevealSource').title = item.sourcePath || '无原始路径';
+    $('actRevealSource').hidden = true;
+    $('actRevealWorkspace').hidden = state.readOnly;
     $('actRevealWorkspace').disabled = !(item.trashed ? item.trashPath : item.relPath);
     var btnTrash = $('actTrash');
     if (btnTrash) {
+      btnTrash.hidden = state.readOnly;
       btnTrash.textContent = item.trashed ? '从垃圾桶还原' : '移入垃圾桶';
       btnTrash.classList.toggle('btn-danger-ghost', !item.trashed);
     }
 
     // AI 转 SVG 面板可见性
     if ($('aiConvertSection')) {
-      $('aiConvertSection').hidden = !(ext === 'ai' && !item.trashed);
+      $('aiConvertSection').hidden = state.readOnly || !(ext === 'ai' && !item.trashed);
     }
 
     // 名称与分类（同步文件）
@@ -1344,7 +1405,7 @@
           copyText(meta.copy).then(function () { toast('路径已复制', 'success'); }, function () { toast('复制失败', 'error'); });
         });
         wrap.appendChild(copyBtn);
-        if (meta.reveal) {
+        if (meta.reveal && !state.readOnly) {
           var revealBtn = document.createElement('button');
           revealBtn.type = 'button';
           revealBtn.className = 'mini-btn';
@@ -2169,14 +2230,21 @@
     sec.hidden = false;
 
     if ($('colorEditorTitle')) {
-      $('colorEditorTitle').textContent = item.ext === 'svg'
-        ? 'SVG 颜色与渐变 · 可保存'
-        : 'AI 颜色与渐变 · 保留预览配色';
+      $('colorEditorTitle').textContent = state.readOnly
+        ? 'SVG 实时改色与渐变 · 可直接下载'
+        : (item.ext === 'svg'
+          ? 'SVG 颜色与渐变 · 可保存'
+          : 'AI 颜色与渐变 · 保留预览配色');
     }
     if ($('colorEditorHint')) {
-      $('colorEditorHint').textContent = item.ext === 'svg'
-        ? '保存到工作区 SVG 文件（首次自动备份原色）'
-        : '保存配色并同步到网格与详情预览（不动原 .ai 矢量路径）';
+      $('colorEditorHint').textContent = state.readOnly
+        ? '在线模式：支持实时预览纯色/渐变，并直接下载改色后的 SVG'
+        : (item.ext === 'svg'
+          ? '保存到工作区 SVG 文件（首次自动备份原色）'
+          : '保存配色并同步到网格与详情预览（不动原 .ai 矢量路径）');
+    }
+    if ($('saveSvgColor')) {
+      $('saveSvgColor').textContent = state.readOnly ? '下载改色 SVG' : '保存颜色';
     }
 
     if (item.ext === 'ai') {
@@ -2232,6 +2300,13 @@
     try {
       if (item.ext === 'svg') {
         if (!colorState.editedSvg) return;
+        if (state.readOnly) {
+          var blobOut = new Blob([colorState.editedSvg], { type: 'image/svg+xml;charset=utf-8' });
+          var baseName = (item.name || 'vector').replace(/[\\/:*?"<>|]+/g, '_');
+          triggerDownload(blobOut, baseName + '_recolored.svg');
+          toast('已下载改色后的 SVG 文件', 'success');
+          return;
+        }
         var beforeSvg = colorState.rawSvg;
         var afterSvg = colorState.editedSvg;
         var res = await postJSON('/api/save-svg', { id: id, svgContent: afterSvg });
@@ -3915,8 +3990,16 @@
     if ($('editLicenseInput')) $('editLicenseInput').addEventListener('input', updateFileMetaDirtyUI);
     if ($('editSourceUrlInput')) $('editSourceUrlInput').addEventListener('input', updateFileMetaDirtyUI);
 
-    // 上传弹窗事件
-    if ($('openUploadBtn')) $('openUploadBtn').addEventListener('click', openUploadModal);
+    // 上传弹窗事件（在线模式直达 GitHub 投稿表单）
+    if ($('openUploadBtn')) {
+      $('openUploadBtn').addEventListener('click', function () {
+        if (state.readOnly) {
+          window.open('https://github.com/CuilbNacl/PRTS-Vector-Vault/issues/new?template=submit-vector.yml', '_blank', 'noopener');
+          return;
+        }
+        openUploadModal();
+      });
+    }
     if ($('uploadClose')) $('uploadClose').addEventListener('click', function () { $('uploadModal').hidden = true; });
     if ($('uploadCancel')) $('uploadCancel').addEventListener('click', function () { $('uploadModal').hidden = true; });
     if ($('uploadSubmit')) $('uploadSubmit').addEventListener('click', submitUploadFiles);
