@@ -1,0 +1,70 @@
+name: 矢量素材投稿 / Submit Vector
+description: 向 PRTS-Vector-Vault 公共库投稿《明日方舟》或《终末地》矢量素材（无需会用 Git）
+title: "[投稿] "
+labels: ["vector-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你为《明日方舟》矢量图库贡献素材！
+        请将 `.svg` 或 `.ai` 文件打包为 `.zip` 后直接拖拽到下方附件区域，审核通过后将合入主库并在界面中展示你的署名。
+
+  - type: input
+    id: asset_name
+    attributes:
+      label: 素材名称
+      description: 简明说明你投稿的图标/标志名称（可填写多个）
+      placeholder: 例如：巴别塔标志 / 2026音律联觉Logo
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 建议归属分类
+      options:
+        - 01-官方与品牌Logo
+        - 02-势力与阵营
+        - 03-职业与分支
+        - 04-时装品牌
+        - 05-音律与活动联动
+        - 06-终末地
+        - 其他（请在下文备注）
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: 署名作者 / 重绘者
+      description: 审核通过后将直接展示在图库的「作者署名」与「版权致谢名单」中
+      placeholder: 例如：@你的昵称
+    validations:
+      required: true
+
+  - type: input
+    id: source_url
+    attributes:
+      label: 作者主页或出处链接（选填）
+      placeholder: https://space.bilibili.com/... 或 Lofter / GitHub 主页
+    validations:
+      required: false
+
+  - type: textarea
+    id: files
+    attributes:
+      label: 上传矢量文件（请打包为 .zip 拖拽至此）
+      description: GitHub Issue 支持直接拖拽 .zip 文件上传；也可附带预览截图或补充说明
+      placeholder: 在此拖入 .zip 压缩包或粘贴网盘/下载链接…
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: license_confirm
+    attributes:
+      label: 版权与非商用授权确认
+      options:
+        - label: 我确认投稿的矢量文件为本人原创重绘，或已获得原作者明确授权
+          required: true
+        - label: 我同意将该素材收录至本开源项目，仅供个人学习与非商业同人二次创作使用
+          required: true

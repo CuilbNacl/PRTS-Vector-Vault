@@ -1,0 +1,18 @@
+# Runtime cache and soft-delete trash
+cache/
+_trash/
+
+# Personal local overrides (stars / local notes / temporary AI tints)
+data/overrides.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.tmp
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

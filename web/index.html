@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0D0F13" id="metaThemeColor">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,3 61,32 32,61 3,32' fill='%230D0F13' stroke='%23F5B700' stroke-width='3.5'/%3E%3Cpath d='M16,22 L48,22' stroke='%2338BDF8' stroke-width='2' stroke-dasharray='3 2'/%3E%3Ccircle cx='15' cy='22' r='3' fill='%2338BDF8'/%3E%3Ccircle cx='49' cy='22' r='3' fill='%2338BDF8'/%3E%3Cpath d='M32,14 L43,35 L36,49 L28,49 L21,35 Z' fill='%23F5B700'/%3E%3Cpath d='M32,14 L32,33' stroke='%230D0F13' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%230D0F13'/%3E%3Crect x='28.5' y='18.5' width='7' height='7' fill='%230D0F13' stroke='%23F5B700' stroke-width='2'/%3E%3C/svg%3E">
+  <title>PRTS · 明日方舟矢量图库</title>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('prts_theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- 侧边栏遮罩（窄屏展开时） -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- ======================= 侧边栏 ======================= -->
+  <aside class="sidebar" id="sidebar" aria-label="筛选与导航">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <!-- 罗德岛工业切角菱形外轨 -->
+          <polygon class="bm-outer" points="24,2 46,24 24,46 2,24"/>
+          <polygon class="bm-inner" points="24,6.5 41.5,24 24,41.5 6.5,24"/>
+          <!-- 贝塞尔控制柄与端点 -->
+          <line class="bm-handle" x1="10" y1="18" x2="38" y2="18"/>
+          <circle class="bm-dot" cx="10" cy="18" r="2.1"/>
+          <circle class="bm-dot" cx="38" cy="18" r="2.1"/>
+          <!-- 矢量钢笔尖（Pen Nib） -->
+          <path class="bm-nib" d="M24,11 L32.5,27 L27.5,36.5 L20.5,36.5 L15.5,27 Z"/>
+          <line class="bm-slit" x1="24" y1="11" x2="24" y2="25"/>
+          <circle class="bm-hole" cx="24" cy="26.5" r="2.4"/>
+          <!-- 顶锚点方块 -->
+          <rect class="bm-node" x="21.6" y="15.6" width="4.8" height="4.8"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">PRTS<span class="brand-dot">.VEC</span></div>
+        <div class="brand-sub">RHODES ISLAND · VECTOR VAULT</div>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebarClose" title="收起侧边栏" aria-label="收起侧边栏">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </header>
+
+    <div class="stats" id="stats" aria-live="polite">
+      <div class="stat stat-accent">
+        <span class="stat-label">库内总数</span>
+        <span class="stat-value" id="statTotal">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">SVG</span>
+        <span class="stat-value" id="statUnique">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">AI / EPS</span>
+        <span class="stat-value" id="statDup">—</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="视图">
+      <button class="nav-item is-active" data-view="all">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H18l2 2V20h-6.5z"/></svg>
+        <span>全部素材</span>
+        <span class="nav-count" id="navAllCount">0</span>
+      </button>
+      <button class="nav-item" data-view="starred">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 6.5 6.5 2.7-6.5 2.7-2.7 6.5-2.7-6.5-6.5-2.7 6.5-2.7z"/></svg>
+        <span>仅看收藏</span>
+        <span class="nav-count" id="navStarCount">0</span>
+      </button>
+      <button class="nav-item nav-item-trash" data-view="trash">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
+        <span>垃圾桶</span>
+        <span class="nav-count" id="navTrashCount">0</span>
+      </button>
+    </nav>
+
+    <div class="side-scroll" id="sideScroll">
+      <section class="side-section">
+        <h2 class="side-title">
+          <span>分类 / CATEGORY</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <button class="mini-btn" id="resetCategory" title="清除分类筛选" hidden>清除</button>
+            <button class="mini-btn" id="addCategoryBtn" title="在 library/ 下新建分类目录">+ 新建</button>
+          </span>
+        </h2>
+        <ul class="cat-list" id="categoryList" aria-label="分类"></ul>
+      </section>
+
+      <section class="side-section">
+        <h2 class="side-title"><span>格式 / FORMAT</span></h2>
+        <div class="ext-pills" id="extPills" role="group" aria-label="格式筛选">
+          <button class="pill is-active" data-ext="all">全部</button>
+          <button class="pill pill-svg" data-ext="svg">SVG</button>
+          <button class="pill pill-ai" data-ext="ai">AI</button>
+          <button class="pill pill-eps" data-ext="eps">EPS</button>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <h2 class="side-title"><span>作者 / AUTHOR</span></h2>
+        <div class="select-wrap select-block">
+          <select id="sourceSelect" aria-label="作者筛选">
+            <option value="all">全部作者</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <button type="button" class="btn btn-ghost btn-sm" id="openCreditsBtn" style="width:100%;">版权声明与授权致谢</button>
+      </section>
+    </div>
+
+    <footer class="side-foot">
+      <span class="rhombus" aria-hidden="true"></span>
+      <span>LOCAL · v1.0</span>
+      <span class="side-foot-links">
+        <kbd>/</kbd> 搜索 <kbd>Esc</kbd> 关闭
+      </span>
+    </footer>
+  </aside>
+
+  <!-- ======================= 主区域 ======================= -->
+  <div class="main" id="main">
+    <header class="toolbar">
+      <button class="icon-btn menu-btn" id="menuBtn" title="打开侧边栏" aria-label="打开侧边栏">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <div class="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" id="searchInput" placeholder="搜索名称 / 编号 / 标签 / 原始路径" autocomplete="off" spellcheck="false" aria-label="搜索">
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="tool-group" role="group" aria-label="预览底色">
+        <span class="tool-label">底色</span>
+        <div class="segmented" id="bgSwitch">
+          <button class="seg is-active" data-bg="checker" title="棋盘格（透明）">棋盘格</button>
+          <button class="seg" data-bg="black" title="深黑">深黑</button>
+          <button class="seg" data-bg="white" title="纯白">纯白</button>
+          <button class="seg" data-bg="gray" title="中灰">中灰</button>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <span class="tool-label">排序</span>
+        <div class="select-wrap">
+          <select id="sortSelect" aria-label="排序">
+            <option value="id">编号</option>
+            <option value="name">名称</option>
+            <option value="size">大小</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <button class="icon-btn" id="sortDir" title="切换升降序" aria-label="切换升降序">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/></svg>
+        </button>
+      </div>
+
+      <div class="tool-group" role="group" aria-label="网格密度">
+        <span class="tool-label">密度</span>
+        <div class="segmented icon-seg" id="densitySwitch">
+          <button class="seg" data-density="compact" title="紧凑" aria-label="紧凑"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="4" height="4"/><rect x="10" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="16.5" y="10" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="10" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg></button>
+          <button class="seg is-active" data-density="standard" title="标准" aria-label="标准"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg></button>
+          <button class="seg" data-density="large" title="大图" aria-label="大图"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="7.5"/><rect x="3.5" y="13.5" width="17" height="7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="undo-group" role="group" aria-label="撤回与恢复">
+        <button type="button" class="icon-btn" id="btnUndo" title="撤回 (Ctrl+Z)" aria-label="撤回" disabled>
+          <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnRedo" title="恢复 (Ctrl+Y)" aria-label="恢复" disabled>
+          <svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="theme-toggle-btn" id="openUploadBtn" title="上传 SVG / AI / EPS 素材到图库">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2.5h16V17"/></svg>
+        <span>上传</span>
+      </button>
+
+      <button type="button" class="theme-toggle-btn" id="batchToggle" title="开启 / 关闭多选批量编辑模式" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><path d="M5.5 7l1.3 1.3 2.5-2.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
+        <span>多选</span>
+      </button>
+
+      <button type="button" class="theme-toggle-btn" id="themeToggle" title="切换亮色 / 暗色模式" aria-label="切换主题">
+        <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 14.2,6.8 18.4,5.6 17.2,9.8 21,12 17.2,14.2 18.4,18.4 14.2,17.2 12,21 9.8,17.2 5.6,18.4 6.8,14.2 3,12 6.8,9.8 5.6,5.6 9.8,6.8"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5 7.5 7.5 0 1 0 19.5 14.5z"/></svg>
+        <span id="themeToggleLabel">亮色</span>
+      </button>
+    </header>
+
+    <div class="result-bar" id="resultBar">
+      <div class="result-status">
+        <span class="pulse" aria-hidden="true"></span>
+        <span id="resultCount">正在连接 PRTS 数据核心…</span>
+      </div>
+      <div class="active-filters" id="activeFilters"></div>
+      <button class="btn btn-ghost btn-sm" id="restoreAllTrash" hidden>全部还原</button>
+      <button class="text-btn" id="clearFilters" hidden>清除全部筛选</button>
+    </div>
+
+    <main class="content" id="content">
+      <section class="grid density-standard" id="grid" aria-label="素材列表"></section>
+
+      <div class="state state-loading" id="loadingState">
+        <div class="loader" aria-hidden="true"></div>
+        <p>正在加载矢量数据…</p>
+      </div>
+
+      <div class="state" id="emptyState" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <h3>没有匹配的素材</h3>
+        <p>试试更换关键词或清除部分筛选条件。</p>
+        <button class="btn" id="emptyReset">清除全部筛选</button>
+      </div>
+
+      <div class="state state-error" id="errorState" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>
+        <h3>无法加载数据</h3>
+        <p id="errorMessage">请确认已通过 <code>start.bat</code> 启动本地服务后访问本页面。</p>
+        <button class="btn btn-primary" id="retryBtn">重试连接</button>
+      </div>
+
+      <div class="load-more" id="loadMoreWrap" hidden>
+        <div class="pager">
+          <button class="btn btn-ghost" id="prevPage" title="上一页">上一页</button>
+          <span class="page-editor">
+            <span>页</span>
+            <input type="number" id="pageInput" min="1" value="1" aria-label="页码">
+            <span id="pageTotal">/ 1</span>
+          </span>
+          <button class="btn btn-ghost" id="nextPage" title="下一页">下一页</button>
+        </div>
+        <button class="btn btn-primary load-more-btn" id="loadMore">
+          <span id="loadMoreText">加载更多</span>
+          <span class="load-more-count" id="loadMoreCount"></span>
+        </button>
+        <div class="range-text" id="rangeText"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================= 详情抽屉 ======================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-head-main">
+        <span class="drawer-id" id="drawerId">ARK-0000</span>
+        <h2 class="drawer-title" id="drawerTitle">—</h2>
+        <div class="drawer-chips" id="drawerChips"></div>
+      </div>
+      <button class="icon-btn" id="drawerClose" title="关闭 (Esc)" aria-label="关闭详情">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <section class="drawer-preview">
+        <div class="preview-stage stage-checker" id="previewStage">
+          <div class="stage-inner" id="stageInner">
+            <img id="stageImg" alt="" hidden draggable="false">
+            <div class="format-emblem emblem-ai" id="stagePlaceholder" hidden>
+              <svg class="emblem-art" viewBox="0 0 96 64" aria-hidden="true">
+                <path class="ea-frame" d="M8,4 L84,4 L92,12 L92,60 L12,60 L4,52 L4,8 Z"/>
+                <path class="ea-cross" d="M12,12 h6 M15,9 v6 M78,52 h6 M81,49 v6"/>
+                <line class="ea-handle" x1="22" y1="44" x2="48" y2="18"/>
+                <line class="ea-handle" x1="48" y1="18" x2="74" y2="44"/>
+                <path class="ea-curve" d="M18,46 C26,18 70,18 78,46"/>
+                <circle class="ea-dot" cx="22" cy="44" r="2.2"/>
+                <circle class="ea-dot" cx="74" cy="44" r="2.2"/>
+                <rect class="ea-node" x="15.5" y="43.5" width="5" height="5"/>
+                <rect class="ea-node" x="75.5" y="43.5" width="5" height="5"/>
+                <rect class="ea-node ea-node-main" x="45" y="15" width="6" height="6"/>
+                <path class="ea-nib" d="M48,26 L53,36 L50.2,42 L45.8,42 L43,36 Z"/>
+              </svg>
+              <span class="emblem-tag" id="placeholderTag">.AI</span>
+            </div>
+            <iframe id="stagePdf" title="PDF 预览" hidden></iframe>
+          </div>
+          <button class="icon-btn stage-expand" id="stageExpand" title="全屏放大查看" aria-label="全屏放大查看">
+            <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <button class="icon-btn stage-close" id="stageClose" title="关闭 PDF 预览" aria-label="关闭 PDF 预览" hidden>
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="preview-controls" id="previewControls">
+          <div class="control-row">
+            <span class="control-label">背景</span>
+            <div class="segmented small" id="stageBgSwitch">
+              <button class="seg is-active" data-stagebg="checker">棋盘格</button>
+              <button class="seg" data-stagebg="black">深黑</button>
+              <button class="seg" data-stagebg="white">纯白</button>
+            </div>
+          </div>
+          <div class="control-row" id="svgOnlyControls">
+            <span class="control-label">着色</span>
+            <div class="segmented small" id="tintSwitch">
+              <button class="seg is-active" data-tint="none">原色</button>
+              <button class="seg" data-tint="white">纯白</button>
+              <button class="seg" data-tint="black">纯黑</button>
+              <button class="seg" data-tint="invert">反色</button>
+            </div>
+          </div>
+          <div class="control-row" id="zoomControls">
+            <span class="control-label">缩放</span>
+            <div class="zoom-group">
+              <button class="icon-btn sm" id="zoomOut" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+              <span class="zoom-value" id="zoomValue">100%</span>
+              <button class="icon-btn sm" id="zoomIn" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+              <button class="icon-btn sm" id="zoomFit" title="适应窗口" aria-label="适应窗口"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+              <button class="btn btn-ghost btn-sm" id="zoomFullscreen" title="全屏放大查看">全屏放大</button>
+            </div>
+          </div>
+          <div class="control-row" id="pdfControlRow" hidden>
+            <span class="control-label">AI</span>
+            <button class="btn btn-ghost btn-sm" id="pdfToggle" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+              <span id="pdfToggleText">尝试 PDF 预览</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="drawer-actions">
+        <div class="action-grid" id="actionGrid">
+          <button class="btn btn-ghost" id="actStar">收藏</button>
+          <button class="btn btn-ghost" id="actCopy">复制 SVG 代码</button>
+          <button class="btn btn-ghost" id="actCenterCanvas">统一画布居中</button>
+          <div class="export-wrap">
+            <button class="btn btn-ghost" id="actPng">导出 PNG</button>
+            <div class="export-menu" id="exportMenu" hidden>
+              <button data-px="512">512 px</button>
+              <button data-px="1024">1024 px</button>
+              <button data-px="2048">2048 px</button>
+            </div>
+          </div>
+          <a class="btn btn-ghost" id="actDownload" href="#" download>下载原文件</a>
+          <button class="btn btn-ghost" id="actRevealWorkspace">打开所在目录</button>
+          <button class="btn btn-ghost" id="actRevealSource" hidden>打开原文件位置</button>
+          <button class="btn btn-ghost btn-danger-ghost" id="actTrash">移入垃圾桶</button>
+        </div>
+      </section>
+
+      <section class="drawer-section" id="aiConvertSection" hidden>
+        <div class="color-editor-head">
+          <h3 class="section-title">AI 转纯矢量 SVG</h3>
+          <span class="form-hint">无损提取贝塞尔路径</span>
+        </div>
+        <div class="ai-convert-box">
+          <label class="ai-convert-check">
+            <input type="checkbox" id="keepAiAfterConvert" checked>
+            <span>转换后保留原 AI 文件（取消勾选则自动移入垃圾桶）</span>
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btnConvertAiToSvg">转换为 SVG</button>
+        </div>
+      </section>
+
+      <section class="drawer-section" id="colorEditorSection" hidden>
+        <div class="color-editor-head">
+          <h3 class="section-title" id="colorEditorTitle">颜色与渐变 · 可保存</h3>
+          <div class="segmented small" id="colorModeSwitch">
+            <button type="button" class="seg is-active" data-cmode="original">原色</button>
+            <button type="button" class="seg" data-cmode="solid">纯色</button>
+            <button type="button" class="seg" data-cmode="gradient">渐变</button>
+          </div>
+        </div>
+
+        <div class="color-panel" id="solidColorPanel" hidden>
+          <div class="color-row">
+            <input type="color" id="solidColorPicker" class="color-picker" value="#F5B700" title="选择纯色">
+            <input type="text" id="solidColorHex" class="field-input color-hex-input" value="#F5B700" maxlength="7" autocomplete="off" spellcheck="false">
+            <div class="color-swatches" id="solidSwatches">
+              <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="纯黑 #000000"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" title="纯白 #FFFFFF"></button>
+              <button type="button" class="swatch" data-color="#F5B700" style="background:#F5B700" title="罗德岛黄 #F5B700"></button>
+              <button type="button" class="swatch" data-color="#E11D48" style="background:#E11D48" title="整合红 #E11D48"></button>
+              <button type="button" class="swatch" data-color="#38BDF8" style="background:#38BDF8" title="终末地青 #38BDF8"></button>
+              <button type="button" class="swatch" data-color="#1D4ED8" style="background:#1D4ED8" title="深海蓝 #1D4ED8"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="color-panel" id="gradColorPanel" hidden>
+          <div class="color-row">
+            <label class="color-mini-label">起色</label>
+            <input type="color" id="gradStartPicker" class="color-picker" value="#F5B700">
+            <label class="color-mini-label">终色</label>
+            <input type="color" id="gradEndPicker" class="color-picker" value="#F97316">
+            <label class="color-mini-label">角度</label>
+            <input type="range" id="gradAngleRange" class="angle-range" min="0" max="360" step="5" value="135">
+            <span class="angle-val" id="gradAngleVal">135°</span>
+          </div>
+          <div class="grad-presets" id="gradPresets">
+            <button type="button" class="grad-chip" data-start="#F5B700" data-end="#F97316" data-angle="135" style="background:linear-gradient(135deg,#F5B700,#F97316)" title="罗德岛金橙"></button>
+            <button type="button" class="grad-chip" data-start="#F43F5E" data-end="#7F1D1D" data-angle="135" style="background:linear-gradient(135deg,#F43F5E,#7F1D1D)" title="整合运动猩红"></button>
+            <button type="button" class="grad-chip" data-start="#38BDF8" data-end="#6366F1" data-angle="135" style="background:linear-gradient(135deg,#38BDF8,#6366F1)" title="终末地冰青"></button>
+            <button type="button" class="grad-chip" data-start="#2DD4BF" data-end="#1D4ED8" data-angle="135" style="background:linear-gradient(135deg,#2DD4BF,#1D4ED8)" title="深海极光"></button>
+            <button type="button" class="grad-chip" data-start="#E2E8F0" data-end="#475569" data-angle="180" style="background:linear-gradient(180deg,#E2E8F0,#475569)" title="金属银灰"></button>
+          </div>
+        </div>
+
+        <div class="file-meta-footer">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label class="form-hint" id="aiRemoveWhiteWrap" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" hidden>
+              <input type="checkbox" id="aiRemoveWhiteBg">
+              <span>自动去白底</span>
+            </label>
+            <span class="form-hint" id="colorEditorHint">保存到工作区文件（自动保留原色备份）</span>
+          </div>
+          <div class="file-meta-btns">
+            <button type="button" class="btn btn-ghost btn-sm" id="restoreSvgColor" hidden>恢复原色</button>
+            <button type="button" class="btn btn-primary btn-sm" id="saveSvgColor" disabled>保存颜色</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <h3 class="section-title">名称与分类 · 同步工作区文件</h3>
+        <div class="file-meta-form" id="fileMetaForm">
+          <div class="form-field">
+            <label class="form-label" for="editNameInput">文件名称</label>
+            <div class="name-input-group">
+              <input type="text" id="editNameInput" class="field-input" placeholder="输入新名称（不含扩展名）" maxlength="160" autocomplete="off">
+              <span class="name-ext-badge" id="editNameExt">.svg</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="editCategorySelect">所属分类</label>
+            <select id="editCategorySelect" class="field-select"></select>
+          </div>
+          <div class="form-field" id="newCategoryRow" hidden>
+            <label class="form-label" for="editNewCategoryInput">新建分类目录名</label>
+            <input type="text" id="editNewCategoryInput" class="field-input" placeholder="例如：07-精选常用" maxlength="60" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="editAuthorInput">作者 / 重绘署名（选填）</label>
+            <input type="text" id="editAuthorInput" class="field-input" placeholder="例如：@作者名 / 官方重绘" maxlength="80" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="editDescriptionInput">素材简介（选填）</label>
+            <textarea id="editDescriptionInput" class="field-input" rows="2" placeholder="例如：罗德岛干员档案标准徽章，含双色路径" maxlength="500" style="resize:vertical;min-height:54px;line-height:1.5;padding-top:7px;"></textarea>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="editLicenseInput">授权说明</label>
+            <input type="text" id="editLicenseInput" class="field-input" placeholder="例如：非商用同人授权" maxlength="80" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="editSourceUrlInput">出处链接（选填）</label>
+            <input type="url" id="editSourceUrlInput" class="field-input" placeholder="https://..." maxlength="300" autocomplete="off">
+          </div>
+          <div class="file-meta-footer">
+            <span class="form-hint">同步重命名/移动工作区 library/ 内副本，不动源文件</span>
+            <div class="file-meta-btns">
+              <button type="button" class="btn btn-ghost btn-sm" id="resetFileMeta" disabled>重置</button>
+              <button type="button" class="btn btn-primary btn-sm" id="saveFileMeta" disabled>保存并同步文件</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <h3 class="section-title">自定义标签 &amp; 备注</h3>
+        <div class="tag-editor" id="tagEditor">
+          <span class="tag-input-wrap">
+            <input type="text" id="tagInput" placeholder="输入标签后按回车添加" maxlength="40" autocomplete="off">
+          </span>
+        </div>
+        <textarea id="noteInput" class="note-input" rows="3" maxlength="2000" placeholder="备注（例如：适合做徽章底纹 / 需转换为描边路径…）"></textarea>
+        <div class="editor-footer">
+          <button class="btn btn-ghost btn-sm" id="discardEdits" title="撤销未保存的修改">撤销修改</button>
+          <button class="btn btn-primary btn-sm" id="saveEdits">保存修改</button>
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <h3 class="section-title">元数据 / METADATA</h3>
+        <table class="meta-table">
+          <tbody id="metaBody"></tbody>
+        </table>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ======================= 全屏放大灯箱 ======================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="全屏放大预览" hidden>
+    <div class="lightbox-bar">
+      <div class="lightbox-title" id="lightboxTitle">—</div>
+      <div class="lightbox-controls">
+        <div class="segmented small" id="lbBgSwitch">
+          <button class="seg is-active" data-lbbg="checker">棋盘格</button>
+          <button class="seg" data-lbbg="black">深黑</button>
+          <button class="seg" data-lbbg="white">纯白</button>
+        </div>
+        <div class="segmented small" id="lbTintSwitch">
+          <button class="seg is-active" data-lbtint="none">原色</button>
+          <button class="seg" data-lbtint="white">纯白</button>
+          <button class="seg" data-lbtint="black">纯黑</button>
+          <button class="seg" data-lbtint="invert">反色</button>
+        </div>
+        <div class="zoom-group">
+          <button class="icon-btn sm" id="lbZoomOut" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+          <span class="zoom-value" id="lbZoomValue">100%</span>
+          <button class="icon-btn sm" id="lbZoomIn" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+          <button class="icon-btn sm" id="lbZoomReset" title="复位 100%" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <button class="icon-btn" id="lbClose" title="关闭全屏 (Esc)" aria-label="关闭全屏">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-stage stage-checker" id="lbStage">
+      <img id="lbImg" alt="" draggable="false">
+      <div class="lightbox-hint">滚轮缩放 · 按住拖拽平移 · 双击放大/复位 · Esc 退出</div>
+    </div>
+  </div>
+
+  <!-- ======================= 底部多选批量操作条 ======================= -->
+  <div class="batch-bar" id="batchBar" hidden>
+    <div class="batch-bar-left">
+      <span class="batch-count" id="batchCount">已选 0 项</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchSelectVisible">全选当前显示</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchClear">取消选择</button>
+    </div>
+    <div class="batch-bar-actions">
+      <div class="batch-cat-group" id="batchCatGroup">
+        <select id="batchCatSelect" class="field-select batch-select" aria-label="选择目标分类"></select>
+        <button type="button" class="btn btn-primary btn-sm" id="batchMoveCat">批量改分类</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchOpenRename">批量改名</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchOpenCredits">批量改署名/简介</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchOpenColor">批量改色</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchOpenCenter">统一画布居中</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="batchConvertAi" hidden>批量 AI 转 SVG</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-danger-ghost" id="batchTrashBtn">移入垃圾桶</button>
+    </div>
+  </div>
+
+  <!-- ======================= 批量重命名弹窗 ======================= -->
+  <div class="modal-backdrop" id="batchRenameModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="批量重命名">
+      <div class="modal-head">
+        <h3>批量重命名（同步工作区文件）</h3>
+        <button type="button" class="icon-btn sm" id="batchRenameClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="segmented small" id="batchRenameMode">
+          <button type="button" class="seg is-active" data-rmode="affix">加前后缀</button>
+          <button type="button" class="seg" data-rmode="replace">查找替换</button>
+          <button type="button" class="seg" data-rmode="seq">统一编号</button>
+        </div>
+        <div class="modal-fields" id="rmAffixPanel">
+          <label class="form-label">前缀（可留空）</label>
+          <input type="text" id="rmPrefix" class="field-input" placeholder="例如：罗德岛_">
+          <label class="form-label">后缀（可留空，加在扩展名前）</label>
+          <input type="text" id="rmSuffix" class="field-input" placeholder="例如：_白色">
+        </div>
+        <div class="modal-fields" id="rmReplacePanel" hidden>
+          <label class="form-label">查找文本</label>
+          <input type="text" id="rmFind" class="field-input" placeholder="例如：Skin_brand_ 或 (1)">
+          <label class="form-label">替换为（留空即删除）</label>
+          <input type="text" id="rmReplaceWith" class="field-input" placeholder="留空表示删除查找文本">
+        </div>
+        <div class="modal-fields" id="rmSeqPanel" hidden>
+          <label class="form-label">统一基础名称</label>
+          <input type="text" id="rmSeqBase" class="field-input" placeholder="例如：势力Logo">
+          <label class="form-label">起始序号</label>
+          <input type="number" id="rmSeqStart" class="field-input" value="1" min="0" max="9999">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="batchRenameCancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="batchRenameApply">确认批量重命名</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 批量修改署名与简介弹窗 ======================= -->
+  <div class="modal-backdrop" id="batchCreditsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="批量修改署名作者与简介">
+      <div class="modal-head">
+        <h3 id="batchCreditsTitle">批量修改署名作者与简介</h3>
+        <button type="button" class="icon-btn sm" id="batchCreditsClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-fields">
+          <label class="form-label" for="bcAuthorInput">作者 / 重绘署名</label>
+          <input type="text" id="bcAuthorInput" class="field-input" placeholder="留空则保持各文件原署名不变，例如：@作者名" maxlength="80" autocomplete="off">
+          <label class="form-label" for="bcDescInput">素材简介</label>
+          <textarea id="bcDescInput" class="field-input" rows="3" placeholder="留空则保持各文件原简介不变" maxlength="500" style="resize:vertical;min-height:68px;line-height:1.5;padding-top:7px;"></textarea>
+          <label class="form-label" for="bcLicenseInput">授权说明（选填）</label>
+          <input type="text" id="bcLicenseInput" class="field-input" placeholder="留空则保持原授权说明不变，例如：非商用同人授权" maxlength="80" autocomplete="off">
+          <label class="form-label" for="bcSourceUrlInput">出处链接（选填）</label>
+          <input type="url" id="bcSourceUrlInput" class="field-input" placeholder="留空则保持原出处链接不变，例如：https://..." maxlength="300" autocomplete="off">
+        </div>
+        <label class="ai-convert-check" style="margin-top:4px;">
+          <input type="checkbox" id="bcAllowClear">
+          <span>允许将上方留空的字段清空覆盖（默认仅更新已填写的字段）</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="batchCreditsCancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="batchCreditsApply">应用到全部选中项</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 批量改色弹窗 ======================= -->
+  <div class="modal-backdrop" id="batchColorModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="批量更改颜色">
+      <div class="modal-head">
+        <h3>批量更改颜色与渐变</h3>
+        <button type="button" class="icon-btn sm" id="batchColorClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="segmented small" id="batchColorMode">
+          <button type="button" class="seg is-active" data-bcmode="solid">纯色</button>
+          <button type="button" class="seg" data-bcmode="gradient">线性渐变</button>
+        </div>
+        <div class="color-panel" id="bcSolidPanel">
+          <div class="color-row">
+            <input type="color" id="bcSolidPicker" class="color-picker" value="#000000">
+            <input type="text" id="bcSolidHex" class="field-input color-hex-input" value="#000000" maxlength="7">
+            <div class="color-swatches" id="bcSwatches">
+              <button type="button" class="swatch" data-color="#000000" style="background:#000000" title="纯黑"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" title="纯白"></button>
+              <button type="button" class="swatch" data-color="#F5B700" style="background:#F5B700" title="罗德岛黄"></button>
+              <button type="button" class="swatch" data-color="#E11D48" style="background:#E11D48" title="整合红"></button>
+              <button type="button" class="swatch" data-color="#38BDF8" style="background:#38BDF8" title="终末地青"></button>
+            </div>
+          </div>
+        </div>
+        <div class="color-panel" id="bcGradPanel" hidden>
+          <div class="color-row">
+            <label class="color-mini-label">起色</label>
+            <input type="color" id="bcGradStart" class="color-picker" value="#F5B700">
+            <label class="color-mini-label">终色</label>
+            <input type="color" id="bcGradEnd" class="color-picker" value="#F97316">
+            <label class="color-mini-label">角度</label>
+            <input type="range" id="bcGradAngle" class="angle-range" min="0" max="360" step="5" value="135">
+            <span class="angle-val" id="bcGradAngleVal">135°</span>
+          </div>
+        </div>
+        <p class="form-hint">SVG 直接保存到工作区文件（自动保留原色备份）；AI 保存预览配色并同步缩略图。</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="batchColorCancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="batchColorApply">应用到全部选中项</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 上传素材弹窗 ======================= -->
+  <div class="modal-backdrop" id="uploadModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="上传矢量素材">
+      <div class="modal-head">
+        <h3>上传矢量素材（SVG / AI / EPS）</h3>
+        <button type="button" class="icon-btn sm" id="uploadClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-fields">
+          <label class="form-label" for="uploadCatSelect">目标分类目录</label>
+          <select id="uploadCatSelect" class="field-select"></select>
+        </div>
+        <div class="modal-fields" id="uploadNewCatRow" hidden>
+          <label class="form-label" for="uploadNewCatInput">新建分类目录名</label>
+          <input type="text" id="uploadNewCatInput" class="field-input" placeholder="例如：11-新增素材" maxlength="60">
+        </div>
+        <div class="upload-dropzone" id="uploadDropzone">
+          <input type="file" id="uploadFileInput" accept=".svg,.ai,.eps" multiple hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2.5h16V17"/></svg>
+          <div class="upload-drop-title">点击选择文件，或将文件拖拽到此处</div>
+          <div class="form-hint">支持同时上传多个 .svg / .ai / .eps 文件，写入工作区 library/</div>
+        </div>
+        <div class="upload-file-list" id="uploadFileList" hidden></div>
+        <div class="upload-contrib-note">
+          <strong>投稿说明：</strong>此处的上传仅保存到<strong>你当前电脑的本地图库</strong>。如果你想将自己重绘或已获授权的矢量作品分享到公开库，欢迎将文件打包为 <code>.zip</code>，前往本项目 GitHub 仓库的 <strong>Issues → 矢量素材投稿</strong> 提交（无需会用 Git），审核后将合入主库并展示你的署名。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="uploadCancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="uploadSubmit" disabled>开始上传</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 统一画布居中弹窗 ======================= -->
+  <div class="modal-backdrop" id="centerCanvasModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="统一透明底画布居中">
+      <div class="modal-head">
+        <h3 id="centerCanvasTitle">统一画布居中（透明底）</h3>
+        <button type="button" class="icon-btn sm" id="centerCanvasClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="segmented small" id="ccSizePresets">
+          <button type="button" class="seg" data-ccsize="512">512 × 512</button>
+          <button type="button" class="seg is-active" data-ccsize="1024">1024 × 1024</button>
+          <button type="button" class="seg" data-ccsize="2048">2048 × 2048</button>
+        </div>
+        <div class="color-row">
+          <label class="color-mini-label">宽</label>
+          <input type="number" id="ccWidth" class="field-input color-hex-input" value="1024" min="64" max="8192">
+          <label class="color-mini-label">高</label>
+          <input type="number" id="ccHeight" class="field-input color-hex-input" value="1024" min="64" max="8192">
+          <label class="color-mini-label">留白</label>
+          <input type="range" id="ccPadRange" class="angle-range" min="0" max="30" step="2" value="10">
+          <span class="angle-val" id="ccPadVal">10%</span>
+        </div>
+        <p class="form-hint">按矢量真实边界无损等比缩放并居中到透明底画布，保存至工作区 SVG（首次自动备份原文件，可随时恢复）。</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="centerCanvasCancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="centerCanvasApply">应用并保存到文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 版权声明与授权致谢弹窗 ======================= -->
+  <div class="modal-backdrop" id="creditsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="版权声明与授权致谢">
+      <div class="modal-head">
+        <h3>版权声明与授权致谢</h3>
+        <button type="button" class="icon-btn sm" id="creditsClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-hint" style="line-height:1.65;color:var(--text-dim);">
+          1. <strong>程序代码</strong>：本项目的前端与本地服务代码采用 <strong>MIT License</strong> 开源。<br>
+          2. <strong>美术与商标版权</strong>：《明日方舟》及《终末地》相关官方标志、势力徽章、职业图标、时装品牌等原始著作权与商标权均归<strong>上海鹰角网络科技有限公司（Hypergryph）</strong>及相关联动方所有。<br>
+          3. <strong>非商用声明</strong>：库内矢量素材仅供个人学习、交流与非商业同人二创使用，严禁用于任何商业盈利用途。如权利方要求，将第一时间配合移除。
+        </p>
+        <div class="modal-fields">
+          <label class="form-label">已署名作者与授权致谢名单</label>
+          <div class="upload-file-list" id="creditsAuthorList"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary btn-sm" id="creditsOk">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 轻提示 ======================= -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

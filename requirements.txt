@@ -1,0 +1,4 @@
+# Optional dependencies for .ai transparent preview rendering, recoloring, and AI-to-SVG conversion.
+# Pure SVG browsing, editing, recoloring, centering, and PNG export work with ZERO external dependencies.
+pypdfium2>=4.30.0
+Pillow>=10.0.0
